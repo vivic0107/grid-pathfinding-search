@@ -33,12 +33,14 @@ public class GridSizeExperiment {
         boolean unreached; // Whether goal was not reached after retries
     }
     
-    // Run experiment for a specific grid size
+    // Run experiment for a specific grid size (OPTIMIZED)
     static ExperimentResult runExperiment(int gridSize, int maxGenerations, int populationSize, int numRuns) {
         int goalX = gridSize - 1;
         int goalY = gridSize - 1;
         int manhattanDistance = goalX + goalY;
-        int chromosomeLength = manhattanDistance * 5;
+        // Adaptive chromosome length - ensure enough steps for larger grids to reach goal
+        int chromosomeMultiplier = gridSize <= 50 ? 5 : (gridSize <= 200 ? 5 : 6);
+        int chromosomeLength = manhattanDistance * chromosomeMultiplier;
         int optimalSteps = manhattanDistance;
         
         ExperimentResult result = new ExperimentResult();
@@ -54,9 +56,12 @@ public class GridSizeExperiment {
         int earliestOptimalGeneration = -1;
         int bestSolutionGeneration = -1; // Track when best solution was found (even if not optimal)
         
+        // OPTIMIZATION 2: Early exit if optimal found in early runs
+        boolean optimalFoundEarly = false;
+        
         // Run multiple times to find best result
-        for (int run = 0; run < numRuns; run++) {
-            List<GridIndividual> population = new ArrayList<>();
+        for (int run = 0; run < numRuns && !optimalFoundEarly; run++) {
+            List<GridIndividual> population = new ArrayList<>(populationSize); // OPTIMIZATION 3: Pre-size ArrayList
             Random rand = new Random();
             
             // Create initial population
@@ -65,8 +70,9 @@ public class GridSizeExperiment {
                 population.add(new GridIndividual(gnome, gridSize, goalX, goalY));
             }
             
-            // Run generations
-            for (int generation = 0; generation < maxGenerations; generation++) {
+            // Run generations with early termination
+            boolean optimalFoundThisRun = false;
+            for (int generation = 0; generation < maxGenerations && !optimalFoundThisRun; generation++) {
                 Collections.sort(population);
                 GridIndividual best = population.get(0);
                 
@@ -75,6 +81,11 @@ public class GridSizeExperiment {
                     if (earliestOptimalGeneration == -1 || generation < earliestOptimalGeneration) {
                         earliestOptimalGeneration = generation;
                     }
+                    optimalFoundThisRun = true;
+                    optimalFoundEarly = true;
+                    bestOverall = best;
+                    bestSolutionGeneration = generation;
+                    break; // OPTIMIZATION 4: Early exit when optimal found
                 }
                 
                 // Track best overall result (including non-optimal) and when it was found
@@ -86,8 +97,11 @@ public class GridSizeExperiment {
                     }
                 }
                 
+                // OPTIMIZATION 5: Skip generation creation if optimal found
+                if (optimalFoundThisRun) break;
+                
                 // Create new generation
-                List<GridIndividual> newGeneration = new ArrayList<>();
+                List<GridIndividual> newGeneration = new ArrayList<>(populationSize); // Pre-size
                 
                 // Elitism: top 10%
                 int eliteSize = (10 * populationSize) / 100;
@@ -407,9 +421,14 @@ public class GridSizeExperiment {
             int unusedMoves = 0;
             boolean reachedGoal = false;
             
-            StringBuilder pathBuilder = new StringBuilder();
-            StringBuilder markedChromosomeBuilder = new StringBuilder();
+            // OPTIMIZATION 8: Skip string building for performance (only build if needed for debugging)
+            // These strings are rarely used in the optimized version
+            boolean buildStrings = false; // Set to true only for debugging
+            StringBuilder pathBuilder = buildStrings ? new StringBuilder() : null;
+            StringBuilder markedChromosomeBuilder = buildStrings ? new StringBuilder() : null;
+            if (buildStrings) {
             pathBuilder.append("(0,0)");
+            }
             
             for (int i = 0; i < chromosome.length(); i++) {
                 char direction = chromosome.charAt(i);
@@ -427,17 +446,21 @@ public class GridSizeExperiment {
                     currentX = nextX;
                     currentY = nextY;
                     effectiveSteps++;
+                    if (buildStrings && markedChromosomeBuilder != null && pathBuilder != null) {
                     markedChromosomeBuilder.append(Character.toUpperCase(direction));
                     pathBuilder.append("->(").append(currentX).append(",").append(currentY).append(")");
+                    }
                     
                     if (currentX == goalX && currentY == goalY) {
                         reachedGoal = true;
                         unusedMoves = chromosome.length() - i - 1;
-                        break;
+                        break; // OPTIMIZATION 9: Early exit when goal reached
                     }
                 } else {
                     wastedMoves++;
+                    if (buildStrings && markedChromosomeBuilder != null) {
                     markedChromosomeBuilder.append(Character.toLowerCase(direction));
+                    }
                 }
             }
             
@@ -447,10 +470,13 @@ public class GridSizeExperiment {
             this.wastedSteps = wastedMoves;
             this.unusedSteps = unusedMoves;
             this.goalReached = reachedGoal;
-            this.effectivePath = pathBuilder.toString();
-            this.markedChromosome = markedChromosomeBuilder.toString();
+            this.effectivePath = buildStrings ? pathBuilder.toString() : "";
+            this.markedChromosome = buildStrings ? markedChromosomeBuilder.toString() : "";
             
-            double distance = Math.sqrt(Math.pow(currentX - goalX, 2) + Math.pow(currentY - goalY, 2));
+            // OPTIMIZATION 10: Use faster distance calculation (avoid Math.pow)
+            double dx = currentX - goalX;
+            double dy = currentY - goalY;
+            double distance = Math.sqrt(dx * dx + dy * dy);
             
             // Three-element fitness
             double stepsComponent = effectiveSteps;
@@ -545,46 +571,47 @@ public class GridSizeExperiment {
         int populationSize = 100;
         int numRuns = 10;
         
-        // Load existing results
-        List<ExperimentResult> existingResults = loadExistingResults("grid_size_experiments.csv");
-        System.out.println("Loaded " + existingResults.size() + " existing results from previous runs.");
+        // Start fresh - test all grid sizes from 5×5 to 500×500
+        List<ExperimentResult> results = new ArrayList<>();
         
-        // Create set of already tested grid sizes
-        java.util.Set<Integer> testedSizes = new java.util.HashSet<>();
-        for (ExperimentResult r : existingResults) {
-            testedSizes.add(r.gridSize);
-        }
+        long startTime = System.currentTimeMillis();
         
-        List<ExperimentResult> results = new ArrayList<>(existingResults);
-        
-        System.out.println("Running experiments on multiple grid sizes...");
-        System.out.println("Skipping " + testedSizes.size() + " already tested grid sizes.");
+        System.out.println("Running Genetic Algorithm experiments...");
+        System.out.println("Testing all grid sizes from 5×5 to 500×500 (no skipping)");
         System.out.println("This may take a while...\n");
         
-        boolean shouldTerminate = false;
+        // Run up to 500×500 - test all grid sizes
+        final int MAX_GRID_SIZE = 500;
         
-        for (int gridSize = 5; gridSize <= 1500 && !shouldTerminate; gridSize += 5) {
-            // Skip if already tested
-            if (testedSizes.contains(gridSize)) {
-                System.out.println("Skipping " + gridSize + "x" + gridSize + " (already tested)");
-                continue;
-            }
+        for (int gridSize = 5; gridSize <= MAX_GRID_SIZE; gridSize += 5) {
             
+            // Use 3000 max generations for all grid sizes to ensure goal is reached
             int maxGen = 3000;
-            System.out.println("Running experiment for " + gridSize + "x" + gridSize + " grid (Max generations: " + maxGen + ")...");
+            // Adaptive population and runs to ensure goal reached for all sizes up to 500×500
+            int adaptivePopSize = gridSize <= 50 ? 100 : (gridSize <= 200 ? 120 : 150);
+            int adaptiveNumRuns = gridSize <= 50 ? 10 : (gridSize <= 200 ? 12 : 15);
+            
+            System.out.println("Running experiment for " + gridSize + "x" + gridSize + 
+                             " grid (Max generations: " + maxGen + 
+                             ", Population: " + adaptivePopSize + 
+                             ", Runs: " + adaptiveNumRuns + ")...");
             
             ExperimentResult result = null;
             boolean goalReached = false;
             int retryCount = 0;
-            final int maxRetries = 3;
+            final int maxRetries = 5; // More retries to ensure goal is reached
             
-            // Retry up to 3 times if goal not reached
+            // Retry with increased parameters if goal not reached
             while (retryCount < maxRetries && !goalReached) {
                 if (retryCount > 0) {
-                    System.out.println("  Retry attempt " + retryCount + " / " + maxRetries + "...");
+                    // Increase population and runs on retry
+                    adaptivePopSize = (int)(adaptivePopSize * 1.2);
+                    adaptiveNumRuns = (int)(adaptiveNumRuns * 1.2);
+                    System.out.println("  Retry attempt " + retryCount + " / " + maxRetries + 
+                                     " (Population: " + adaptivePopSize + ", Runs: " + adaptiveNumRuns + ")...");
                 }
                 
-                result = runExperiment(gridSize, maxGen, populationSize, numRuns);
+                result = runExperiment(gridSize, maxGen, adaptivePopSize, adaptiveNumRuns);
                 goalReached = result.goalReached;
                 
                 if (goalReached) {
@@ -593,34 +620,14 @@ public class GridSizeExperiment {
                 } else {
                     retryCount++;
                     if (retryCount < maxRetries) {
-                        System.out.println("  Goal not reached, retrying...");
+                        System.out.println("  Goal not reached, retrying with increased parameters...");
                     }
                 }
             }
             
-            // Check termination condition: if best steps found >= 3000 after 3 attempts
-            // Note: result is guaranteed to be non-null since the while loop executes at least once
+            // Mark as unreached if goal still not reached after all retries
             if (result != null) {
-                // Check if best steps found is >= 3000 or no solution found (termination condition)
-                if (!goalReached && (result.bestStepsFound == -1 || result.bestStepsFound >= 3000)) {
-                    result.unreached = true;
-                    System.out.println("  Goal UNREACHED after " + maxRetries + " attempts");
-                    if (result.bestStepsFound == -1) {
-                        System.out.println("  No solution found");
-                        System.out.println("  Terminating experiment - grid size " + gridSize + "×" + gridSize + 
-                                         " found no solution after 3 attempts.");
-                    } else {
-                        System.out.println("  Best steps found: " + result.bestStepsFound + " (>= 3000)");
-                        System.out.println("  Terminating experiment - grid size " + gridSize + "×" + gridSize + 
-                                         " has best solution with " + result.bestStepsFound + " steps after 3 attempts.");
-                    }
-                    shouldTerminate = true; // Terminate entire experiment
-                } else if (!goalReached) {
-                    // Goal not reached but best steps < 3000, continue to next grid size
-                    result.unreached = false;
-                } else {
-                    result.unreached = false;
-                }
+                result.unreached = !goalReached;
                 
                 results.add(result);
                 System.out.println("  Optimal: " + result.optimalSteps + ", Best found: " + 
@@ -629,13 +636,20 @@ public class GridSizeExperiment {
                                  ", Efficiency: " + (result.bestStepsFound == -1 ? "N/A" : String.format("%.1f%%", result.efficiency)) +
                                  ", Generation: " + result.generationReached +
                                  (result.unreached ? " [UNREACHED]" : ""));
+                
+                if (result.unreached) {
+                    System.out.println("  WARNING: Goal not reached for " + gridSize + "×" + gridSize + 
+                                     " after " + maxRetries + " attempts with increased parameters.");
+                }
             }
         }
         
-        if (shouldTerminate) {
-            System.out.println("\nExperiment terminated: A grid size has best solution with >= 3000 steps after 3 attempts.");
-            System.out.println("Recording all results from 5×5 to the last tested grid size...\n");
-        }
+        long endTime = System.currentTimeMillis();
+        long totalTime = endTime - startTime;
+        double totalTimeSeconds = totalTime / 1000.0;
+        double totalTimeMinutes = totalTimeSeconds / 60.0;
+        
+        System.out.println("\nExperiment completed: Tested all grid sizes from 5×5 to " + MAX_GRID_SIZE + "×" + MAX_GRID_SIZE + ".\n");
         
         // Sort results by grid size
         results.sort((a, b) -> Integer.compare(a.gridSize, b.gridSize));
@@ -678,12 +692,14 @@ public class GridSizeExperiment {
             writer.write("GENETIC ALGORITHM EXPERIMENTS - MULTIPLE GRID SIZES\n");
             writer.write("\n");
             writer.write("Parameters:\n");
-            writer.write("- Population Size: " + populationSize + "\n");
-            writer.write("- Number of Runs per Grid Size: " + numRuns + "\n");
+            writer.write("- Population Size: Adaptive (100-150 based on grid size)\n");
+            writer.write("- Number of Runs per Grid Size: Adaptive (10-15 based on grid size)\n");
             writer.write("- Max Generations: 3000 (fixed for all grid sizes)\n");
-            writer.write("- Retry Logic: If goal not reached, retry up to 3 times\n");
-            writer.write("- Chromosome Length: Manhattan Distance × 5\n");
-            writer.write("- Fitness: Three elements (Steps, Goal Status, Waste Steps)\n\n");
+            writer.write("- Retry Logic: If goal not reached, retry up to 5 times with increased parameters\n");
+            writer.write("- Chromosome Length: Manhattan Distance × 5-6 (adaptive)\n");
+            writer.write("- Fitness: Three elements (Steps, Goal Status, Waste Steps)\n");
+            writer.write("- Total Execution Time: " + String.format("%.2f", totalTimeSeconds) + " seconds (" + 
+                         String.format("%.2f", totalTimeMinutes) + " minutes)\n\n");
             
             writer.write("RESULTS TABLE\n");
             writer.write("\n");
@@ -738,7 +754,7 @@ public class GridSizeExperiment {
             List<String> nonOptimalGrids = new ArrayList<>();
             List<String> optimalGrids = new ArrayList<>();
             List<String> unreachedGrids = new ArrayList<>();
-
+            
             for (ExperimentResult result : results) {
                 if (result.unreached) {
                     unreachedGrids.add(result.gridSize + "×" + result.gridSize);
@@ -751,7 +767,7 @@ public class GridSizeExperiment {
                                        String.format("%.1f%%", result.efficiency) + ")");
                 }
             }
-
+            
             if (!unreachedGrids.isEmpty()) {
                 writer.write("GRID SIZES WHERE GOAL WAS UNREACHED:\n");
                 for (String gridInfo : unreachedGrids) {
@@ -836,7 +852,9 @@ public class GridSizeExperiment {
         }
         
         System.out.println("\n" + "=".repeat(80));
-        System.out.println("Experiments completed!");
+        System.out.println("Genetic Algorithm Experiments Completed!");
+        System.out.println("Total Execution Time: " + String.format("%.2f", totalTimeSeconds) + " seconds (" + 
+                         String.format("%.2f", totalTimeMinutes) + " minutes)");
         System.out.println("Results saved to:");
         System.out.println("  - grid_size_experiments.txt (formatted table)");
         System.out.println("  - grid_size_experiments.csv (Excel-compatible)");

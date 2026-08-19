@@ -1,136 +1,129 @@
-# Genetic Algorithm for Grid Pathfinding
+# Grid Pathfinding with Evolutionary Search
 
-A comprehensive Java implementation of a Genetic Algorithm (GA) for solving pathfinding problems on grid-based mazes. This project demonstrates the application of evolutionary computation techniques to find optimal paths from a starting position to a goal.
+Java experiments that search for a path from `(0,0)` to `(n-1, n-1)` on square grids, then compare how **genetic algorithm**, **hill climbing**, **ant colony**, and **memetic** search scale as `n` grows.
 
-## 🎯 Project Overview
-
-This project implements a genetic algorithm that evolves solutions to navigate from position (0,0) to the goal position (n-1, n-1) on n×n grids. The algorithm uses a three-element fitness function considering path length, goal achievement, and efficiency.
-
-## ✨ Key Features
-
-- **Adaptive Grid Sizing**: Tests grid sizes from 5×5 up to termination condition
-- **Intelligent Termination**: Automatically stops when best solution exceeds 3000 steps after 3 attempts
-- **Retry Mechanism**: Implements 3-attempt retry logic for each grid size
-- **Comprehensive Analysis**: Generates detailed reports with efficiency metrics
-- **Visualization**: Creates efficiency charts showing performance across grid sizes
-- **Data Export**: Exports results to both formatted text and CSV formats
-
-## 🏗️ Project Structure
-
-```
-genetic algorithm/
-├── GridSizeExperiment.java    # Main experiment runner with multiple grid sizes
-├── MazeGA.java                # Single grid size GA implementation
-├── GeneticAlgorithm.java      # Core GA implementation
-├── GridSimulation.java        # Grid simulation and visualization
-├── Individual.java            # Individual chromosome representation
-├── Agent.java                 # Agent movement tracking
-└── README.md                  # This file
-```
-
-## 🔬 Algorithm Details
-
-### Genetic Algorithm Components
-
-1. **Chromosome Representation**: String of directions (L, R, U, D)
-2. **Chromosome Length**: Manhattan distance × 5 (adaptive based on grid size)
-3. **Population Size**: 100 individuals
-4. **Max Generations**: 3000 per attempt
-5. **Selection**: Top 50% for crossover
-6. **Elitism**: Top 10% preserved
-7. **Crossover Rate**: 90% from top 50%
-8. **Mutation Rate**: 10% random genes
-
-### Fitness Function
-
-Three-element fitness calculation:
-- **Steps Component**: Effective steps taken (lower is better)
-- **Goal Status**: Large penalty (10000) if goal not reached
-- **Waste Steps**: Penalty for out-of-bounds moves (0.5× wasted moves)
-
-### Termination Criteria
-
-- **Success**: Optimal solution found (Manhattan distance with 0 waste steps)
-- **Failure**: Best solution ≥ 3000 steps after 3 attempts
-- **Continuation**: Best solution < 3000 steps (continues to next grid size)
-
-## 📊 Output Files
-
-- `grid_size_experiments.txt`: Formatted table with all results
-- `grid_size_experiments.csv`: CSV format for Excel analysis
-- `grid_size_efficiency.png`: Efficiency chart visualization
-- `maze_genetic_algorithm_results.txt`: Detailed results for single grid runs
-
-## 🚀 Usage
-
-### Running Grid Size Experiments
-
-```bash
-javac GridSizeExperiment.java
-java GridSizeExperiment
-```
-
-This will:
-1. Test grid sizes from 5×5, incrementing by 5
-2. Run 10 independent runs per grid size
-3. Retry up to 3 times if goal not reached
-4. Terminate when best solution ≥ 3000 steps
-5. Generate comprehensive reports
-
-### Running Single Grid GA
-
-```bash
-javac MazeGA.java
-java MazeGA
-```
-
-Runs GA on a 5×5 grid with detailed generation-by-generation output.
-
-## 📈 Results Analysis
-
-The experiment tracks:
-- **Optimal Steps**: Manhattan distance (theoretical minimum)
-- **Best Steps Found**: Best solution across all runs
-- **Optimal Found**: Whether the optimal solution was discovered
-- **Efficiency**: Percentage of optimal (optimal/bestFound × 100)
-- **Generation Reached**: When optimal/best solution was found
-- **Distance**: Euclidean distance to goal
-- **Steps Used**: Effective steps (excluding waste)
-- **Waste Steps**: Out-of-bounds moves
-
-## 🎓 Technical Highlights
-
-- **Object-Oriented Design**: Clean class structure with separation of concerns
-- **Data Structures**: Efficient use of ArrayList, Collections for sorting
-- **File I/O**: Comprehensive result logging and data export
-- **Visualization**: Custom chart generation using Java Graphics2D
-- **Error Handling**: Robust exception handling and data validation
-- **Code Reusability**: Modular design with helper methods
-
-## 📝 Example Output
-
-```
-Running experiment for 5x5 grid (Max generations: 3000)...
-  Optimal: 8, Best found: 8, Optimal Found: YES, Efficiency: 100.0%, Generation: 12
-
-Running experiment for 10x10 grid (Max generations: 3000)...
-  Optimal: 18, Best found: 18, Optimal Found: YES, Efficiency: 100.0%, Generation: 45
-```
-
-## 🔧 Requirements
-
-- Java 8 or higher
-- Standard Java libraries (no external dependencies)
-
-## 📄 License
-
-This project is available for educational and portfolio purposes.
-
-## 👤 Author
-
-Developed as a demonstration of genetic algorithm implementation and optimization techniques.
+**Author:** [Vivian Cao](https://github.com/vivic0107) · Java 8+ · no external libraries
 
 ---
 
-**Note**: This project demonstrates practical application of evolutionary algorithms, data analysis, and software engineering best practices.
+## Why this project
 
+Path planning is a clean testbed for optimization: the shortest path is known (Manhattan distance `2*(n-1)`), so solution quality is measurable. This repo treats algorithms as systems to **implement, instrument, and compare**, not as black-box demos.
+
+Recruiters can see:
+
+- evolutionary computation (selection, crossover, mutation, elitism)
+- local search and probabilistic search under the **same** encoding and fitness
+- experiment design (matched grid sizes, CSV/TXT logs, charts)
+- performance work (early stop, adaptive chromosome length, fewer allocations)
+
+---
+
+## Problem
+
+| Item | Detail |
+| --- | --- |
+| Grid | `n × n`, start `(0,0)`, goal `(n-1, n-1)` |
+| Moves | `L`, `R`, `U`, `D` |
+| Encoding | chromosome = string of moves |
+| Optimal length | Manhattan distance `2*(n-1)` |
+| Fitness | path length + large penalty if goal missed + penalty for wasted / out-of-bounds moves |
+
+Grids are tested from `5×5` up through large sizes (GA runs through `500×500` in the logged experiments).
+
+---
+
+## Algorithms
+
+| Method | File | Idea |
+| --- | --- | --- |
+| Genetic algorithm | `GridSizeExperiment.java`, `GeneticAlgorithm.java`, `MazeGA.java` | Population search: tournament/top-k selection, crossover, mutation, elitism |
+| Hill climbing | `HillClimbingExperiment.java` | Neighbor mutation; greedy improve; restarts on some configs |
+| Ant colony (V2) | `AntColonyExperimentV2.java` | Per-cell direction probabilities updated from goal-seeking moves |
+| Memetic | `MemeticExperiment.java` | GA global search plus local refinement |
+
+All methods share the same move string, fitness, and reporting columns so comparisons are fair.
+
+---
+
+## Results (high level)
+
+Genetic algorithm (10 runs per size, up to 3000 generations, chromosome length ≈ Manhattan × 5):
+
+| Grid | Optimal steps | Best found | Efficiency |
+| --- | ---: | ---: | ---: |
+| 5×5 | 8 | 8 | 100% |
+| 30×30 | 58 | 58 | 100% |
+| 60×60 | 118 | 118 | 100% |
+| 100×100 | 198 | 219 | 90.4% |
+| 200×200 | 398 | 705 | 56.5% |
+| 500×500 | 998 | 3607 | 27.7% |
+
+**Takeaways**
+
+- GA finds **exact optimal** paths through **60×60**, and stays within ~1–4 extra steps through **80×80**.
+- Quality then falls smoothly as the search space grows — not a sudden crash.
+- Hill climbing is often faster but more likely to stall at local optima on larger grids.
+- Ant V2 is easy to interpret (cell-wise probabilities) but trails GA on large grids.
+
+![Efficiency vs grid size](poster_graph_efficiency.png)
+
+![Best path length vs optimal](poster_graph_ratio.png)
+
+Raw tables: `grid_size_experiments.csv`, `hill_climbing_experiments.csv`, `ant_colony_experiments.csv`.
+
+---
+
+## Run it
+
+Requires **JDK 8+**. From this folder:
+
+```bash
+# Genetic algorithm across grid sizes (main experiment)
+javac GridSizeExperiment.java
+java GridSizeExperiment
+
+# Single-grid GA with generation logs
+javac MazeGA.java GeneticAlgorithm.java Individual.java Agent.java GridSimulation.java
+java MazeGA
+
+# Baselines
+javac HillClimbingExperiment.java && java HillClimbingExperiment
+javac AntColonyExperimentV2.java && java AntColonyExperimentV2
+javac MemeticExperiment.java && java MemeticExperiment
+```
+
+Outputs (text table + CSV, and for GA a chart) are written next to the sources.
+
+---
+
+## Repository layout
+
+```text
+GridSizeExperiment.java      # GA sweep over grid sizes
+MazeGA.java                  # GA on a single maze, verbose log
+GeneticAlgorithm.java        # Core GA loop
+Individual.java / Agent.java # Chromosome + mover
+GridSimulation.java          # Grid / visualization helpers
+HillClimbingExperiment.java
+AntColonyExperimentV2.java
+MemeticExperiment.java
+*.csv / *_experiments.txt    # Result tables
+poster_graph_*.png           # Comparison charts
+```
+
+---
+
+## Design notes
+
+**GA defaults (grid sweep):** population 100, max 3000 generations, elitism ~10%, crossover from the stronger half of the population, mutation ~10%, up to 3 retries if the goal is missed.
+
+**Optimizations that matter in practice:** stop a run when the Manhattan-optimal path is found; skip extra runs after an optimum; grow chromosome length with grid size; avoid string building inside the hot fitness loop.
+
+More detail: `OPTIMIZATIONS.md`, `TIMING_COMPARISON.md`, `HillClimbing_Analysis.md`.
+
+---
+
+## Skills this demonstrates
+
+Java · genetic algorithms · local search · experiment logging · empirical comparison · basic visualization (Java `Graphics2D`)

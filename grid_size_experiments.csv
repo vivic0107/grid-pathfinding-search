@@ -1,0 +1,101 @@
+Grid Size,Optimal Steps,Lowest Steps Found,Optimal Found,Efficiency %,Generation Reached,Distance,Steps Used,Waste Steps
+5×5,8,8,YES,100.0,Gen 5 (optimal found),0.00,8,0
+10×10,18,18,YES,100.0,Gen 20 (optimal found),0.00,18,0
+15×15,28,28,YES,100.0,Gen 49 (optimal found),0.00,28,0
+20×20,38,38,YES,100.0,Gen 49 (optimal found),0.00,38,0
+25×25,48,48,YES,100.0,Gen 58 (optimal found),0.00,48,0
+30×30,58,58,YES,100.0,Gen 155 (optimal found),0.00,58,0
+35×35,68,68,YES,100.0,Gen 168 (optimal found),0.00,68,0
+40×40,78,78,YES,100.0,Gen 506 (optimal found),0.00,78,0
+45×45,88,88,YES,100.0,Gen 420 (optimal found),0.00,88,0
+50×50,98,98,YES,100.0,Gen 2703 (optimal found),0.00,98,0
+55×55,108,108,YES,100.0,Gen 2362 (optimal found),0.00,108,0
+60×60,118,118,YES,100.0,Gen 2706 (optimal found),0.00,118,0
+65×65,128,129,NO,99.2,"Gen 2746 (best found, not optimal)",0.00,128,1
+70×70,138,140,NO,98.6,"Gen 1905 (best found, not optimal)",0.00,140,0
+75×75,148,150,NO,98.7,"Gen 2770 (best found, not optimal)",0.00,150,0
+80×80,158,164,NO,96.3,"Gen 2995 (best found, not optimal)",0.00,164,0
+85×85,168,178,NO,94.4,"Gen 2270 (best found, not optimal)",0.00,176,2
+90×90,178,194,NO,91.8,"Gen 2704 (best found, not optimal)",0.00,190,4
+95×95,188,213,NO,88.3,"Gen 2376 (best found, not optimal)",0.00,212,1
+100×100,198,219,NO,90.4,"Gen 2961 (best found, not optimal)",0.00,218,1
+105×105,208,233,NO,89.3,"Gen 2659 (best found, not optimal)",0.00,232,1
+110×110,218,261,NO,83.5,"Gen 2559 (best found, not optimal)",0.00,260,1
+115×115,228,275,NO,82.9,"Gen 2786 (best found, not optimal)",0.00,270,5
+120×120,238,298,NO,79.9,"Gen 2830 (best found, not optimal)",0.00,298,0
+125×125,248,322,NO,77.0,"Gen 2809 (best found, not optimal)",0.00,320,2
+130×130,258,331,NO,77.9,"Gen 2860 (best found, not optimal)",0.00,324,7
+135×135,268,360,NO,74.4,"Gen 2455 (best found, not optimal)",0.00,354,6
+140×140,278,369,NO,75.3,"Gen 2470 (best found, not optimal)",0.00,366,3
+145×145,288,401,NO,71.8,"Gen 2635 (best found, not optimal)",0.00,398,3
+150×150,298,421,NO,70.8,"Gen 2988 (best found, not optimal)",0.00,418,3
+155×155,308,435,NO,70.8,"Gen 2928 (best found, not optimal)",0.00,434,1
+160×160,318,454,NO,70.0,"Gen 2656 (best found, not optimal)",0.00,452,2
+165×165,328,492,NO,66.7,"Gen 2917 (best found, not optimal)",0.00,484,8
+170×170,338,514,NO,65.8,"Gen 2814 (best found, not optimal)",0.00,510,4
+175×175,348,534,NO,65.2,"Gen 2683 (best found, not optimal)",0.00,532,2
+180×180,358,579,NO,61.8,"Gen 2762 (best found, not optimal)",0.00,572,7
+185×185,368,593,NO,62.1,"Gen 2804 (best found, not optimal)",0.00,590,3
+190×190,378,625,NO,60.5,"Gen 2716 (best found, not optimal)",0.00,620,5
+195×195,388,616,NO,63.0,"Gen 2743 (best found, not optimal)",0.00,610,6
+200×200,398,705,NO,56.5,"Gen 2745 (best found, not optimal)",0.00,702,3
+205×205,408,718,NO,56.8,"Gen 2559 (best found, not optimal)",0.00,716,2
+210×210,418,714,NO,58.5,"Gen 2897 (best found, not optimal)",0.00,704,10
+215×215,428,756,NO,56.6,"Gen 2805 (best found, not optimal)",0.00,754,2
+220×220,438,787,NO,55.7,"Gen 2964 (best found, not optimal)",0.00,786,1
+225×225,448,841,NO,53.3,"Gen 2965 (best found, not optimal)",0.00,834,7
+230×230,458,807,NO,56.8,"Gen 2890 (best found, not optimal)",0.00,802,5
+235×235,468,860,NO,54.4,"Gen 2995 (best found, not optimal)",0.00,846,14
+240×240,478,917,NO,52.1,"Gen 2817 (best found, not optimal)",0.00,896,21
+245×245,488,977,NO,49.9,"Gen 2821 (best found, not optimal)",0.00,972,5
+250×250,498,985,NO,50.6,"Gen 2589 (best found, not optimal)",0.00,980,5
+255×255,508,1047,NO,48.5,"Gen 2946 (best found, not optimal)",0.00,1034,13
+260×260,518,1081,NO,47.9,"Gen 2381 (best found, not optimal)",0.00,1068,13
+265×265,528,1114,NO,47.4,"Gen 2844 (best found, not optimal)",0.00,1106,8
+270×270,538,1175,NO,45.8,"Gen 2768 (best found, not optimal)",0.00,1166,9
+275×275,548,1206,NO,45.4,"Gen 2893 (best found, not optimal)",0.00,1184,22
+280×280,558,1247,NO,44.7,"Gen 2386 (best found, not optimal)",0.00,1240,7
+285×285,568,1301,NO,43.7,"Gen 2645 (best found, not optimal)",0.00,1298,3
+290×290,578,1295,NO,44.6,"Gen 2610 (best found, not optimal)",0.00,1294,1
+295×295,588,1354,NO,43.4,"Gen 2967 (best found, not optimal)",0.00,1352,2
+300×300,598,1388,NO,43.1,"Gen 2748 (best found, not optimal)",0.00,1380,8
+305×305,608,1444,NO,42.1,"Gen 2798 (best found, not optimal)",0.00,1416,28
+310×310,618,1434,NO,43.1,"Gen 2633 (best found, not optimal)",0.00,1422,12
+315×315,628,1461,NO,43.0,"Gen 2928 (best found, not optimal)",0.00,1458,3
+320×320,638,1601,NO,39.9,"Gen 2809 (best found, not optimal)",0.00,1582,19
+325×325,648,1634,NO,39.7,"Gen 2862 (best found, not optimal)",0.00,1630,4
+330×330,658,1665,NO,39.5,"Gen 2774 (best found, not optimal)",0.00,1654,11
+335×335,668,1764,NO,37.9,"Gen 2837 (best found, not optimal)",0.00,1738,26
+340×340,678,1732,NO,39.1,"Gen 2588 (best found, not optimal)",0.00,1726,6
+345×345,688,1835,NO,37.5,"Gen 2772 (best found, not optimal)",0.00,1828,7
+350×350,698,1880,NO,37.1,"Gen 2923 (best found, not optimal)",0.00,1872,8
+355×355,708,1963,NO,36.1,"Gen 2916 (best found, not optimal)",0.00,1952,11
+360×360,718,1999,NO,35.9,"Gen 2843 (best found, not optimal)",0.00,1982,17
+365×365,728,2082,NO,35.0,"Gen 2554 (best found, not optimal)",0.00,2076,6
+370×370,738,2077,NO,35.5,"Gen 2941 (best found, not optimal)",0.00,2060,17
+375×375,748,2108,NO,35.5,"Gen 2833 (best found, not optimal)",0.00,2090,18
+380×380,758,2206,NO,34.4,"Gen 2898 (best found, not optimal)",0.00,2202,4
+385×385,768,2233,NO,34.4,"Gen 2957 (best found, not optimal)",0.00,2216,17
+390×390,778,2291,NO,34.0,"Gen 2902 (best found, not optimal)",0.00,2268,23
+395×395,788,2388,NO,33.0,"Gen 2959 (best found, not optimal)",0.00,2382,6
+400×400,798,2400,NO,33.3,"Gen 2890 (best found, not optimal)",0.00,2396,4
+405×405,808,2461,NO,32.8,"Gen 2914 (best found, not optimal)",0.00,2432,29
+410×410,818,2472,NO,33.1,"Gen 2880 (best found, not optimal)",0.00,2464,8
+415×415,828,2638,NO,31.4,"Gen 2862 (best found, not optimal)",0.00,2622,16
+420×420,838,2584,NO,32.4,"Gen 2946 (best found, not optimal)",0.00,2542,42
+425×425,848,2629,NO,32.3,"Gen 2908 (best found, not optimal)",0.00,2620,9
+430×430,858,2631,NO,32.6,"Gen 2518 (best found, not optimal)",0.00,2622,9
+435×435,868,2858,NO,30.4,"Gen 2361 (best found, not optimal)",0.00,2840,18
+440×440,878,2899,NO,30.3,"Gen 2808 (best found, not optimal)",0.00,2878,21
+445×445,888,2903,NO,30.6,"Gen 2553 (best found, not optimal)",0.00,2898,5
+450×450,898,2902,NO,30.9,"Gen 2761 (best found, not optimal)",0.00,2898,4
+455×455,908,3015,NO,30.1,"Gen 2680 (best found, not optimal)",0.00,3000,15
+460×460,918,3195,NO,28.7,"Gen 2896 (best found, not optimal)",0.00,3180,15
+465×465,928,3206,NO,28.9,"Gen 2632 (best found, not optimal)",0.00,3178,28
+470×470,938,3276,NO,28.6,"Gen 2457 (best found, not optimal)",0.00,3270,6
+475×475,948,3357,NO,28.2,"Gen 2723 (best found, not optimal)",0.00,3308,49
+480×480,958,3402,NO,28.2,"Gen 2883 (best found, not optimal)",0.00,3374,28
+485×485,968,3547,NO,27.3,"Gen 2726 (best found, not optimal)",0.00,3536,11
+490×490,978,3541,NO,27.6,"Gen 2869 (best found, not optimal)",0.00,3518,23
+495×495,988,3685,NO,26.8,"Gen 2919 (best found, not optimal)",0.00,3672,13
+500×500,998,3607,NO,27.7,"Gen 2988 (best found, not optimal)",0.00,3604,3

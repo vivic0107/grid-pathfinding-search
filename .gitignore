@@ -1,29 +1,28 @@
-# Compiled class files
+# Build
 *.class
-
-# Log files
-*.log
-
-# Output files (optional - you may want to keep some results)
-# Uncomment the lines below if you don't want to commit output files
-# *.txt
-# *.csv
-# *.png
-
-# IDE files
-.idea/
-*.iml
-.vscode/
-*.swp
-*.swo
-*~
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Java
 *.jar
 *.war
 *.ear
 
+# Local / OS
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+*.swp
+*~
+
+# Python / R leftovers
+.venv/
+.mplcache/
+.Rhistory
+
+# Duplicate local copies
+*_副本.*
+*_副本.pptx
+*_副本.png
+
+# Huge generation dumps (keep summary CSV/TXT instead)
+genetic_algorithm_results.txt
+maze_genetic_algorithm_results.txt

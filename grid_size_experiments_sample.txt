@@ -1,0 +1,57 @@
+GENETIC ALGORITHM EXPERIMENTS - MULTIPLE GRID SIZES
+
+Parameters:
+- Population Size: 100
+- Number of Runs per Grid Size: 10
+- Chromosome Length: Manhattan Distance × 5
+- Fitness: Three elements (Steps, Goal Status, Waste Steps)
+
+RESULTS TABLE:
+
+┌────────────┬──────────────┬────────────────────┬───────────────┬────────────┬──────────────────────┬────────────┬──────────────┬──────────────┐
+│ Grid Size  │ Optimal Steps│ Lowest Steps Found │ Optimal Found?│ Efficiency %│ Generation Reached   │ Distance   │ Steps Used   │ Waste Steps  │
+├────────────┼──────────────┼────────────────────┼───────────────┼────────────┼──────────────────────┼────────────┼──────────────┼──────────────┤
+│ 5×5        │ 8            │ 8                  │ YES           │ 100.0      │ Gen 12 (optimal found)│ 0.00       │ 8            │ 0            │
+│ 10×10      │ 18           │ 20                 │ NO            │ 90.0       │ Gen 45 (best found, not optimal)│ 0.00   │ 18           │ 2            │
+│ 15×15      │ 28           │ 35                 │ NO            │ 80.0       │ Gen 78 (best found, not optimal)│ 0.00   │ 32           │ 3            │
+│ 20×20      │ 38           │ 67                 │ NO            │ 56.7       │ Gen 142 (best found, not optimal)│ 0.00   │ 64           │ 3            │
+│ 25×25      │ 48           │ 82                 │ NO            │ 58.5       │ Gen 189 (best found, not optimal)│ 0.00   │ 78           │ 4            │
+│ 30×30      │ 58           │ 105                │ NO            │ 55.2       │ Gen 267 (best found, not optimal)│ 0.00   │ 99           │ 6            │
+│ 35×35      │ 68           │ 128                │ NO            │ 53.1       │ Gen 312 (best found, not optimal)│ 0.00   │ 120          │ 8            │
+│ 40×40      │ 78           │ 152                │ NO            │ 51.3       │ Gen 378 (best found, not optimal)│ 0.00   │ 143          │ 9            │
+│ 45×45      │ 88           │ 178                │ NO            │ 49.4       │ Gen 456 (best found, not optimal)│ 0.00   │ 167          │ 11           │
+└────────────┴──────────────┴────────────────────┴───────────────┴────────────┴──────────────────────┴────────────┴──────────────┴──────────────┘
+
+
+GRID SIZES WHERE OPTIMAL WAS NOT FOUND:
+----------------------------------------------------------------------------------------------------------------------------------
+  • 10×10 (Found: 20 steps, Optimal: 18 steps, Efficiency: 90.0%)
+  • 15×15 (Found: 35 steps, Optimal: 28 steps, Efficiency: 80.0%)
+  • 20×20 (Found: 67 steps, Optimal: 38 steps, Efficiency: 56.7%)
+  • 25×25 (Found: 82 steps, Optimal: 48 steps, Efficiency: 58.5%)
+  • 30×30 (Found: 105 steps, Optimal: 58 steps, Efficiency: 55.2%)
+  • 35×35 (Found: 128 steps, Optimal: 68 steps, Efficiency: 53.1%)
+  • 40×40 (Found: 152 steps, Optimal: 78 steps, Efficiency: 51.3%)
+  • 45×45 (Found: 178 steps, Optimal: 88 steps, Efficiency: 49.4%)
+
+NOTE: The GA found valid solutions for these grids but did not find the optimal path.
+      This indicates the problem is harder for larger grids or GA parameters may need tuning.
+
+GRID SIZES WHERE OPTIMAL WAS FOUND:
+----------------------------------------------------------------------------------------------------------------------------------
+  • 5×5 (Found at generation 12)
+
+==================================================================================================================================
+DETAILED EXPLANATION
+==================================================================================================================================
+
+- Grid Size: Dimensions of the grid (e.g., 5×5 means 5 rows × 5 columns)
+- Optimal Steps: Manhattan distance from (0,0) to goal position (gridSize-1, gridSize-1)
+- Lowest Steps Found: Best solution found across 10 runs (includes waste steps)
+- Optimal Found?: Whether the GA actually found the optimal solution (exactly optimal steps with 0 waste)
+- Efficiency %: Percentage showing how close to optimal (optimal/bestFound * 100, 100% = optimal)
+- Generation Reached: Generation when optimal was found (if optimal found), OR generation when best solution was found (if optimal NOT found)
+- Distance: Euclidean distance to goal for best solution (0.00 if goal reached)
+- Steps Used: Effective steps taken (excluding wasted steps)
+- Waste Steps: Steps that went out of bounds
+
